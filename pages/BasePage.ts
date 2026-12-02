@@ -5,6 +5,7 @@ export class BasePage {
   readonly sidePanel: Locator;
   readonly sidebarSearch: Locator;
   readonly sidebarToggle: Locator;
+  readonly topHeader: Locator;
   private serverErrors: number[] = [];
 
   constructor(page: Page) {
@@ -12,6 +13,7 @@ export class BasePage {
     this.sidePanel = page.locator('.oxd-sidepanel');
     this.sidebarSearch = page.getByPlaceholder('Search');
     this.sidebarToggle = page.locator('button.oxd-main-menu-button');
+    this.topHeader = page.locator('.oxd-topbar');
   }
 
   async open(path = '/'): Promise<void> {

@@ -1,0 +1,24 @@
+import { test as base } from '@playwright/test';
+import { BasePage } from '../pages/BasePage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { LoginPage } from '../pages/LoginPage';
+
+type OrangeHRMFixtures = {
+  basePage: BasePage;
+  loginPage: LoginPage;
+  dashboardPage: DashboardPage;
+};
+
+export const test = base.extend<OrangeHRMFixtures>({
+  basePage: async ({ page }, use) => {
+    await use(new BasePage(page));
+  },
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  dashboardPage: async ({ page }, use) => {
+    await use(new DashboardPage(page));
+  },
+});
+
+export { expect } from '@playwright/test';
