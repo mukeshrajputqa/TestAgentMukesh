@@ -1,0 +1,225 @@
+- generic [ref=f7e3]:
+  - generic:
+    - complementary [ref=f7e4]:
+      - navigation "Sidepanel" [ref=f7e5]:
+        - generic [ref=f7e6]:
+          - link [ref=f7e7] [cursor=pointer]:
+            - /url: https://www.orangehrm.com/
+            - img "client brand banner" [ref=f7e9]
+          - text: 
+        - generic [ref=f7e10]:
+          - generic [ref=f7e11]:
+            - generic [ref=f7e12]:
+              - textbox "Search" [ref=f7e15]
+              - button "" [ref=f7e16] [cursor=pointer]
+            - separator [ref=f7e18]
+          - list [ref=f7e19]:
+            - listitem [ref=f7e20]:
+              - link "Admin" [ref=f7e21] [cursor=pointer]:
+                - /url: /web/index.php/admin/viewAdminModule
+            - listitem [ref=f7e25]:
+              - link "PIM" [ref=f7e26] [cursor=pointer]:
+                - /url: /web/index.php/pim/viewPimModule
+            - listitem [ref=f7e41]:
+              - link "Leave" [ref=f7e42] [cursor=pointer]:
+                - /url: /web/index.php/leave/viewLeaveModule
+            - listitem [ref=f7e46]:
+              - link "Time" [ref=f7e47] [cursor=pointer]:
+                - /url: /web/index.php/time/viewTimeModule
+            - listitem [ref=f7e54]:
+              - link "Recruitment" [ref=f7e55] [cursor=pointer]:
+                - /url: /web/index.php/recruitment/viewRecruitmentModule
+            - listitem [ref=f7e62]:
+              - link "My Info" [ref=f7e63] [cursor=pointer]:
+                - /url: /web/index.php/pim/viewMyDetails
+            - listitem [ref=f7e70]:
+              - link "Performance" [ref=f7e71] [cursor=pointer]:
+                - /url: /web/index.php/performance/viewPerformanceModule
+            - listitem [ref=f7e80]:
+              - link "Dashboard" [ref=f7e81] [cursor=pointer]:
+                - /url: /web/index.php/dashboard/index
+            - listitem [ref=f7e85]:
+              - link "Directory" [ref=f7e86] [cursor=pointer]:
+                - /url: /web/index.php/directory/viewDirectory
+            - listitem [ref=f7e90]:
+              - link "Maintenance" [ref=f7e91] [cursor=pointer]:
+                - /url: /web/index.php/maintenance/viewMaintenanceModule
+            - listitem [ref=f7e96]:
+              - link "Claim" [ref=f7e97] [cursor=pointer]:
+                - /url: /web/index.php/claim/viewClaimModule
+            - listitem [ref=f7e105]:
+              - link "Buzz" [ref=f7e106] [cursor=pointer]:
+                - /url: /web/index.php/buzz/viewBuzz
+    - banner [ref=f7e110]:
+      - generic [ref=f7e111]:
+        - generic [ref=f7e112]:
+          - text: 
+          - heading "Dashboard" [level=6] [ref=f7e114]
+        - link [ref=f7e116]:
+          - /url: https://orangehrm.com/open-source/upgrade-to-advanced
+          - button "Upgrade" [ref=f7e117] [cursor=pointer]
+        - list [ref=f7e123]:
+          - listitem [ref=f7e124]:
+            - generic [ref=f7e125] [cursor=pointer]:
+              - img "profile picture" [ref=f7e126]
+              - paragraph [ref=f7e127]: Archi Aldebaran
+              - generic [ref=f7e128]: 
+            - menu [ref=f7e129]:
+              - listitem [ref=f7e130]:
+                - menuitem "About" [ref=f7e131] [cursor=pointer]
+              - listitem [ref=f7e132]:
+                - menuitem "Support" [ref=f7e133] [cursor=pointer]
+              - listitem [ref=f7e134]:
+                - menuitem "Change Password" [ref=f7e135] [cursor=pointer]
+              - listitem [ref=f7e136]:
+                - menuitem "Logout" [ref=f7e137] [cursor=pointer]
+      - navigation "Topbar Menu" [ref=f7e139]:
+        - list [ref=f7e140]:
+          - button "" [ref=f7e142] [cursor=pointer]
+  - generic [ref=f7e144]:
+    - generic [ref=f7e146]:
+      - generic [ref=f7e148]:
+        - generic [ref=f7e150]:
+          - generic [ref=f7e151]: 
+          - paragraph [ref=f7e152]: Time at Work
+        - separator [ref=f7e153]
+        - generic [ref=f7e155]:
+          - generic [ref=f7e156]:
+            - img "profile picture" [ref=f7e158]
+            - generic [ref=f7e159]:
+              - paragraph [ref=f7e160]: Punched In
+              - paragraph [ref=f7e161]: "Punched In: Dec 3rd at 01:10 AM (GMT 7)"
+          - generic [ref=f7e162]:
+            - generic [ref=f7e163]: 0h 2m Today
+            - button "" [ref=f7e164] [cursor=pointer]
+          - separator [ref=f7e166]
+          - generic [ref=f7e167]:
+            - generic [ref=f7e168]:
+              - paragraph [ref=f7e169]: This Week
+              - paragraph [ref=f7e170]: Nov 30 - Dec 06
+            - generic [ref=f7e171]:
+              - generic [ref=f7e172]: 
+              - paragraph [ref=f7e173]: 0h 0m
+      - generic [ref=f7e177]:
+        - generic [ref=f7e179]:
+          - generic [ref=f7e180]: 
+          - paragraph [ref=f7e181]: My Actions
+        - separator [ref=f7e182]
+        - generic [ref=f7e184]:
+          - generic [ref=f7e185]:
+            - button [ref=f7e186] [cursor=pointer]
+            - paragraph [ref=f7e192] [cursor=pointer]: (1) Pending Self Review
+          - generic [ref=f7e193]:
+            - button [ref=f7e194] [cursor=pointer]
+            - paragraph [ref=f7e203] [cursor=pointer]: (1) Candidate to Interview
+      - generic [ref=f7e205]:
+        - generic [ref=f7e207]:
+          - generic [ref=f7e208]: 
+          - paragraph [ref=f7e209]: Quick Launch
+        - separator [ref=f7e210]
+        - generic [ref=f7e212]:
+          - generic [ref=f7e213]:
+            - button "Assign Leave" [ref=f7e214] [cursor=pointer]
+            - generic "Assign Leave" [ref=f7e217]:
+              - paragraph [ref=f7e218]: Assign Leave
+          - generic [ref=f7e219]:
+            - button "Leave List" [ref=f7e220] [cursor=pointer]
+            - generic "Leave List" [ref=f7e227]:
+              - paragraph [ref=f7e228]: Leave List
+          - generic [ref=f7e229]:
+            - button "Timesheets" [ref=f7e230] [cursor=pointer]
+            - generic "Timesheets" [ref=f7e236]:
+              - paragraph [ref=f7e237]: Timesheets
+          - generic [ref=f7e238]:
+            - button "Apply Leave" [ref=f7e239] [cursor=pointer]
+            - generic "Apply Leave" [ref=f7e242]:
+              - paragraph [ref=f7e243]: Apply Leave
+          - generic [ref=f7e244]:
+            - button "My Leave" [ref=f7e245] [cursor=pointer]
+            - generic "My Leave" [ref=f7e250]:
+              - paragraph [ref=f7e251]: My Leave
+          - generic [ref=f7e252]:
+            - button "My Timesheet" [ref=f7e253] [cursor=pointer]
+            - generic "My Timesheet" [ref=f7e256]:
+              - paragraph [ref=f7e257]: My Timesheet
+      - generic [ref=f7e259]:
+        - generic [ref=f7e261]:
+          - generic [ref=f7e262]: 
+          - paragraph [ref=f7e263]: Buzz Latest Posts
+        - separator [ref=f7e264]
+        - generic [ref=f7e266]:
+          - generic [ref=f7e267]:
+            - generic [ref=f7e268] [cursor=pointer]:
+              - img "profile picture" [ref=f7e270]
+              - generic [ref=f7e271]:
+                - paragraph [ref=f7e272]: Archi Tauro Aldebaran
+                - paragraph [ref=f7e273]: 2020-07-10 11:38 PM
+            - separator [ref=f7e274]
+            - paragraph [ref=f7e275]: "Hi All; Linda has been blessed with a baby boy! Linda: With love, we welcome your dear new baby to this world. Congratulations!"
+          - generic [ref=f7e276]:
+            - generic [ref=f7e277] [cursor=pointer]:
+              - img "profile picture" [ref=f7e279]
+              - generic [ref=f7e280]:
+                - paragraph [ref=f7e281]: Sania Shaheen
+                - paragraph [ref=f7e282]: 2020-07-10 11:38 PM
+            - separator [ref=f7e283]
+            - paragraph [ref=f7e284]: "World Championship: What makes the perfect snooker player? Mark Selby: Robertson has one of the best techniques in the game. It is very, very straight and he fully commits to every single shot he plays. John Higgins: Every shot is repetitive. He always keeps the same technique and cues through the ball bang straight. Barry Hawkins: Robertson is textbook with his grip and has a ramrod solid cue action, delivering it in a straight line. Honourable mentions: Shaun Murphy, Ding Junhui, Jack Lisowski."
+          - generic [ref=f7e285]:
+            - generic [ref=f7e286] [cursor=pointer]:
+              - img "profile picture" [ref=f7e288]
+              - generic [ref=f7e289]:
+                - paragraph [ref=f7e290]: Rebecca Harmony
+                - paragraph [ref=f7e291]: 2020-07-10 11:34 PM
+            - separator [ref=f7e292]
+            - paragraph [ref=f7e293]: Throwback Thursdays!!
+          - generic [ref=f7e295]:
+            - generic [ref=f7e296] [cursor=pointer]:
+              - img "profile picture" [ref=f7e298]
+              - generic [ref=f7e299]:
+                - paragraph [ref=f7e300]: Russel Hamilton
+                - paragraph [ref=f7e301]: 2020-07-10 11:33 PM
+            - separator [ref=f7e302]
+            - paragraph [ref=f7e303]: Live SIMPLY Dream BIG Be GREATFULL Give LOVE Laugh LOT.......
+      - generic [ref=f7e305]:
+        - generic [ref=f7e306]:
+          - paragraph [ref=f7e311]: Employees on Leave Today
+          - generic [ref=f7e312] [cursor=pointer]: 
+        - separator [ref=f7e313]
+        - generic [ref=f7e315]:
+          - img "No Content" [ref=f7e316]
+          - paragraph [ref=f7e317]: No Employees are on Leave Today
+      - generic [ref=f7e319]:
+        - generic [ref=f7e321]:
+          - generic [ref=f7e322]: 
+          - paragraph [ref=f7e323]: Employee Distribution by Sub Unit
+        - separator [ref=f7e324]
+        - list [ref=f7e329]:
+          - listitem [ref=f7e330] [cursor=pointer]:
+            - generic "Human Resources" [ref=f7e332]
+          - listitem [ref=f7e333] [cursor=pointer]:
+            - generic "Engineering" [ref=f7e335]
+          - listitem [ref=f7e336] [cursor=pointer]:
+            - generic "Administration" [ref=f7e338]
+          - listitem [ref=f7e339] [cursor=pointer]:
+            - generic "Client Services" [ref=f7e341]
+          - listitem [ref=f7e342] [cursor=pointer]:
+            - generic "Unassigned" [ref=f7e344]
+      - generic [ref=f7e346]:
+        - generic [ref=f7e348]:
+          - generic [ref=f7e349]: 
+          - paragraph [ref=f7e350]: Employee Distribution by Location
+        - separator [ref=f7e351]
+        - list [ref=f7e356]:
+          - listitem [ref=f7e357] [cursor=pointer]:
+            - generic "Texas R&D" [ref=f7e359]
+          - listitem [ref=f7e360] [cursor=pointer]:
+            - generic "New York Sales Office" [ref=f7e362]
+          - listitem [ref=f7e363] [cursor=pointer]:
+            - generic "Unassigned" [ref=f7e365]
+    - generic [ref=f7e366]:
+      - paragraph [ref=f7e367]: OrangeHRM OS 5.9
+      - paragraph [ref=f7e368]:
+        - text: © 2005 - 2026
+        - link "OrangeHRM, Inc" [ref=f7e369] [cursor=pointer]:
+          - /url: http://www.orangehrm.com
+        - text: . All rights reserved.

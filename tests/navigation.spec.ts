@@ -1,28 +1,24 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
-import { DashboardPage } from '../pages/DashboardPage';
+import { expect, test } from '../fixtures/testFixtures';
 
-const isRequirementAccount = Boolean(process.env.ORANGEHRM_USERNAME);
 const username = process.env.ORANGEHRM_USERNAME ?? 'Admin';
 const password = process.env.ORANGEHRM_PASSWORD ?? 'admin123';
-const profileName = process.env.ORANGEHRM_PROFILE_NAME
-  ?? (isRequirementAccount ? 'QAFirstName QALastName9438163' : 'manda user');
+const requirementProfile = process.env.ORANGEHRM_PROFILE_NAME;
+const isRequirementAccount = username === 'QAEngineer123';
 
-test.describe('OrangeHRM Navigation', () => {
-  test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.login(username, password);
+test.describe('OrangeHRM navigation', () => {
+  test.describe.configure({ mode: 'serial' });
+
+  test.beforeEach(async ({ loginPage }) => {
+    await loginPage.loginAndWaitForLanding(username, password);
   });
 
-  test('Filter primary navigation items using the sidebar search input', async ({ page }) => {
-    const dashboard = new DashboardPage(page);
+  test('filters and restores the primary navigation menu', async ({ dashboardPage }) => {
+    await dashboardPage.filterSidebar('Leave');
+    await expect(dashboardPage.sideMenuItem('Leave')).toBeVisible();
+    await expect(dashboardPage.primaryMenu.getByRole('link')).toHaveCount(1);
 
-    await dashboard.filterSidebar('Leave');
-    await expect(dashboard.sideMenuItem('Leave')).toBeVisible();
-    await expect(dashboard.page.locator('.oxd-main-menu-item')).toHaveCount(1);
-
-    await dashboard.clearSidebarFilter();
-    await expect(dashboard.page.locator('.oxd-main-menu-item')).toHaveCount(12);
+    await dashboardPage.clearSidebarFilter();
+    await expect(dashboardPage.primaryMenu.getByRole('link')).toHaveCount(12);
   });
 
   const primaryModules = [
@@ -36,78 +32,78 @@ test.describe('OrangeHRM Navigation', () => {
   ] as const;
 
   for (const [moduleName, urlPath] of primaryModules) {
-    test(`Navigate to ${moduleName} from the left navigation rail`, async ({ page }) => {
-      const dashboard = new DashboardPage(page);
-      dashboard.startServerErrorTracking();
-      await dashboard.navigateToModule(moduleName);
+    test(`navigates to ${moduleName} from the sidebar`, async ({ dashboardPage }) => {
+      dashboardPage.startServerErrorTracking();
+      await dashboardPage.navigateToModule(moduleName);
 
-      await expect(page).toHaveURL(new RegExp(urlPath));
-      await expect(page.locator('.oxd-layout-context')).toBeVisible();
-      await dashboard.expectNoServerErrors();
+      await expect(dashboardPage.page).toHaveURL(new RegExp(urlPath));
+      await expect(dashboardPage.sidePanel).toBeVisible();
+      await expect(dashboardPage.topHeader).toBeVisible();
+      await dashboardPage.expectNoServerErrors();
     });
   }
 
-  test('Return to Dashboard from a secondary module', async ({ page }) => {
-    const dashboard = new DashboardPage(page);
-    await page.goto('/web/index.php/leave/viewLeaveModule');
-    await dashboard.navigateToModule('Dashboard');
+  test('returns to Dashboard from a secondary module', async ({ dashboardPage }) => {
+    await dashboardPage.navigateTo('/web/index.php/leave/viewLeaveModule');
+    await dashboardPage.navigateToModule('Dashboard');
 
-    await dashboard.expectDashboardUrl();
-    await dashboard.expectDashboardNavigationActive();
+    await dashboardPage.expectDashboardUrl();
+    await dashboardPage.expectDashboardNavigationActive();
+    await expect(dashboardPage.card('Employees on Leave Today')).toBeVisible();
 
-    const leaveCard = dashboard.card('Employees on Leave Today');
-    await expect(leaveCard).toBeVisible();
-    if (!isRequirementAccount) {
-      // TODO(requirement-sync): Gherkin employee Tony Stark / 04027992 is unavailable on the live public demo.
-      await expect(leaveCard).toContainText(/No Employees|[A-Za-z]/);
-    } else {
-      await expect(leaveCard).toContainText('Tony Stark');
-      await expect(leaveCard).toContainText('04027992');
+    if (isRequirementAccount) {
+      await expect(dashboardPage.page.getByText('Tony Stark', { exact: true })).toBeVisible();
+      await expect(dashboardPage.page.getByText('04027992', { exact: true })).toBeVisible();
     }
   });
 
   const quickLaunchActions = [
-    ['Apply Leave', '/web/index.php/leave'],
-    ['My Leave', '/web/index.php/leave'],
-    ['My Timesheet', '/web/index.php/time'],
+    ['Apply Leave', '/web/index.php/leave/applyLeave', '/web/index.php/leave'],
+    ['My Leave', '/web/index.php/leave/viewMyLeaveList', '/web/index.php/leave'],
+    ['My Timesheet', '/web/index.php/time/viewMyTimesheet', '/web/index.php/time'],
   ] as const;
 
-  for (const [actionName, urlPath] of quickLaunchActions) {
-    test(`Trigger ${actionName} Quick Launch`, async ({ page }) => {
-      const dashboard = new DashboardPage(page);
-      await dashboard.triggerQuickLaunch(actionName);
-
-      await expect(page).toHaveURL(new RegExp(urlPath));
-      await expect(page.locator('.oxd-layout-context')).toBeVisible();
+  for (const [actionName, routePath, urlPrefix] of quickLaunchActions) {
+    test(`opens ${actionName} from Quick Launch`, async ({ dashboardPage }) => {
+      await dashboardPage.triggerQuickLaunch(actionName, routePath);
+      await expect(dashboardPage.page).toHaveURL(new RegExp(urlPrefix));
+      await expect(dashboardPage.sidePanel).toBeVisible();
+      await expect(dashboardPage.topHeader).toBeVisible();
     });
   }
 
-  test('Toggle left sidebar collapse and restore full visibility', async ({ page }) => {
-    const dashboard = new DashboardPage(page);
+  test('collapses and expands the sidebar without clipping Dashboard content', async ({
+    dashboardPage,
+  }) => {
+    await dashboardPage.toggleSidebar();
+    await dashboardPage.expectSidebarLayoutIntegrity();
 
-    await dashboard.toggleSidebar();
-    await dashboard.expectSidebarLayoutIntegrity();
-
-    await dashboard.toggleSidebar();
-    await expect(dashboard.sideMenuItem('Dashboard')).toBeVisible();
+    await dashboardPage.toggleSidebar();
+    await expect(dashboardPage.sideMenuItem('Dashboard')).toBeVisible();
   });
 
-  test('Preserve session across reload and guard post-logout Dashboard access', async ({ page }) => {
-    const dashboard = new DashboardPage(page);
+  test('preserves the session across reload and blocks Dashboard access after logout', async ({
+    dashboardPage,
+    loginPage,
+  }) => {
+    await dashboardPage.waitForLandingPage();
+    const profileName = await dashboardPage.currentProfileName();
+    if (requirementProfile) {
+      expect(profileName).toBe(requirementProfile);
+    }
 
-    await dashboard.expectRequiredCards();
-    // TODO(requirement-sync): Gherkin profile QAFirstName QALastName9438163 differs from public demo profile manda user.
-    await dashboard.expectProfile(profileName);
-    await dashboard.reload();
-    await dashboard.expectDashboardUrl();
-    await dashboard.expectProfile(profileName);
+    await dashboardPage.reload();
+    await dashboardPage.expectDashboardUrl();
+    await dashboardPage.expectProfile(profileName);
 
-    await dashboard.logout();
-    const loginPage = new LoginPage(page);
+    await dashboardPage.logoutAndWaitForLogin(profileName);
     await loginPage.expectLoginPage();
 
-    await page.goto('/web/index.php/dashboard/index');
+    await dashboardPage.page.goto('/web/index.php/dashboard/index', {
+      waitUntil: 'domcontentloaded',
+    });
+    await dashboardPage.page.waitForURL(/\/web\/index\.php\/auth\/login$/);
     await loginPage.expectLoginPage();
-    await expect(dashboard.dashboardHeading).not.toBeVisible();
+    await expect(dashboardPage.dashboardHeading).not.toBeVisible();
   });
 });

@@ -62,4 +62,4 @@ Feature: OrangeHRM Navigation Requirements for QAEngineer123
     When the user opens the "QAFirstName QALastName9438163" profile dropdown and clicks "Logout"
     Then the user should be returned to the login page
     When the user attempts to navigate directly to "https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index"
-    Then the application should redirect to the login page and not display authenticated dashboard data
+    Then the application should redirect to the login page and not display authenticated dashboard data as expected

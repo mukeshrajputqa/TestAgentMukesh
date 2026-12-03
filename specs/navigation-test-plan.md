@@ -1,214 +1,138 @@
-# OrangeHRM Navigation - Playwright Test Plan
+# OrangeHRM Navigation - Playwright TypeScript Test Plan
+
+## Environment & Scope
+
+- **Target URL / base URL:** `https://opensource-demo.orangehrmlive.com/` (`baseURL` is currently configured in `playwright.config.ts`).
+- **Gherkin source:** [`requirements/requirement_navigation.md`](../requirements/requirement_navigation.md).
+- **Live application:** OrangeHRM OS 5.9 public demo.
+- **Authentication strategy:** Use protected `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` environment variables for the intended account. The public demo fallback verified during live exploration is `Admin` / `admin123`, but it did not match the Gherkin profile or leave data.
+- **Storage state:** Not recommended for these scenarios initially. Each test should perform login in a fresh Playwright context so navigation, reload, and logout behavior remain independent and parallel-safe.
+- **Browser scope:** Existing Playwright configuration runs Chromium, Firefox, and WebKit. The navigation scenarios may run in each project once account stability across projects is confirmed.
+- **Out of scope:** Record creation/modification, module business actions, mobile viewports, visual/pixel testing, and non-navigation login validation.
+
+## Target TypeScript Architecture
+
+Existing repository structure:
+- `playwright.config.ts` has `baseURL` set to the OrangeHRM URL.
+- `tests/` contains `example.spec.ts` and an existing `navigation.spec.ts`.
+- `pages/` contains `BasePage.ts`, `LoginPage.ts`, and `DashboardPage.ts`.
+- `specs/` contains this plan.
+
+Recommended files for this feature:
+- Keep login behavior in `pages/LoginPage.ts`.
+- Keep sidebar, card, profile, and Quick Launch behavior in `pages/DashboardPage.ts`.
+- Keep shared URL and navigation helpers in `pages/BasePage.ts`.
+- Generate or maintain tests in `tests/navigation.spec.ts` only in a later generation phase.
+- Recommended environment keys: `ORANGEHRM_USERNAME`, `ORANGEHRM_PASSWORD`, optionally `ORANGEHRM_PROFILE_NAME`.
+- Do not commit credentials or test secrets.
+
+## Locator & Component Inventory
+
+All locators below were live-verified or directly derived from the live accessibility tree. Exact names and route suffixes should be rechecked if the public demo changes.
+
+| UI element | Verified Playwright locator strategy | Target page object |
+|---|---|---|
+| Username input | `page.getByPlaceholder('Username')` | `LoginPage` |
+| Password input | `page.getByPlaceholder('Password')` | `LoginPage` |
+| Login button | `page.getByRole('button', { name: 'Login', exact: true })` | `LoginPage` |
+| Invalid credentials alert | `page.getByRole('alert')`, text `Invalid credentials` | `LoginPage` |
+| Sidepanel | `page.getByRole('navigation', { name: 'Sidepanel' })` | `BasePage` |
+| Sidebar Search | `page.getByRole('textbox', { name: 'Search' })`; fallback `page.getByPlaceholder('Search')` | `BasePage` |
+| Leave sidebar link | `page.getByRole('navigation', { name: 'Sidepanel' }).getByRole('link', { name: 'Leave', exact: true })` | `BasePage` |
+| Time sidebar link | `getByRole('link', { name: 'Time', exact: true })`, scoped to Sidepanel | `BasePage` |
+| My Info sidebar link | `getByRole('link', { name: 'My Info', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Performance sidebar link | `getByRole('link', { name: 'Performance', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Directory sidebar link | `getByRole('link', { name: 'Directory', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Claim sidebar link | `getByRole('link', { name: 'Claim', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Buzz sidebar link | `getByRole('link', { name: 'Buzz', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Dashboard sidebar link | `getByRole('link', { name: 'Dashboard', exact: true })`, scoped to Sidepanel | `BasePage` |
+| Sidebar toggle | Existing live control: `page.locator('button.oxd-main-menu-button')`; it has no accessible name in the live accessibility tree | `BasePage` |
+| Dashboard heading | `page.getByRole('heading', { name: 'Dashboard', exact: true })` | `DashboardPage` |
+| Quick Launch card | `page.locator('.orangehrm-dashboard-widget').filter({ hasText: 'Quick Launch' })` | `DashboardPage` |
+| Apply Leave shortcut | `quickLaunchCard.getByRole('button', { name: 'Apply Leave', exact: true })` | `DashboardPage` |
+| My Leave shortcut | `quickLaunchCard.getByRole('button', { name: 'My Leave', exact: true })` | `DashboardPage` |
+| My Timesheet shortcut | `quickLaunchCard.getByRole('button', { name: 'My Timesheet', exact: true })` | `DashboardPage` |
+| Employees on Leave Today card | Live sheet: `page.locator('.oxd-sheet.orangehrm-dashboard-widget.emp-leave-chart')` | `DashboardPage` |
+| Profile dropdown trigger | `page.locator('.oxd-userdropdown-tab')`; live text currently varies in the public demo | `DashboardPage` |
+| Logout menu item | `page.getByRole('menuitem', { name: 'Logout', exact: true })` | `DashboardPage` |
+
+Live card text names verified: `Time at Work`, `My Actions`, `Quick Launch`, `Buzz Latest Posts`, `Employees on Leave Today`, `Employee Distribution by Sub Unit`, and `Employee Distribution by Location`.
+
+## Independent Test Scenarios (Gherkin-Mapped)
+
+Every scenario starts with a fresh browser context and login. The intended Gherkin account is the precondition, but the live public demo currently rejects it.
+
+### NAV-01: Filter primary navigation items using the sidebar Search input
+
+- **Preconditions:** Logged into Dashboard; Sidepanel expanded.
+- **Steps:** Fill Search with `Leave`; verify only the Leave item is visible; clear Search.
+- **Assertions:** The live menu count becomes `1` with `Leave` visible. Clearing restores `Admin`, `PIM`, `Leave`, `Time`, `Recruitment`, `My Info`, `Performance`, `Dashboard`, `Directory`, `Maintenance`, `Claim`, and `Buzz`.
+- **Fresh-start requirement:** Independent.
+
+### NAV-02: Navigate to each primary module from the left navigation rail
+
+- **Preconditions:** Logged into Dashboard; Sidepanel expanded.
+- **Steps and independent examples:**
+
+| Scenario | Link | Required URL prefix | Live route observed |
+|---|---|---|---|
+| NAV-02A Leave | `Leave` | `/web/index.php/leave` | `/web/index.php/leave/viewLeaveModule` |
+| NAV-02B Time | `Time` | `/web/index.php/time` | `/web/index.php/time/viewTimeModule` |
+| NAV-02C My Info | `My Info` | `/web/index.php/pim` | `/web/index.php/pim/viewMyDetails` |
+| NAV-02D Performance | `Performance` | `/web/index.php/performance` | `/web/index.php/performance/viewPerformanceModule` |
+| NAV-02E Directory | `Directory` | `/web/index.php/directory` | `/web/index.php/directory/viewDirectory` |
+| NAV-02F Claim | `Claim` | `/web/index.php/claim` | `/web/index.php/claim/viewClaimModule` |
+| NAV-02G Buzz | `Buzz` | `/web/index.php/buzz` | `/web/index.php/buzz/viewBuzz` |
+
+- **Assertions:** URL contains the Gherkin prefix and the main layout is visible. Track document/API responses and fail only on 5xx responses if that scope is agreed.
+- **Fresh-start requirement:** Each module is a separate test/data row.
+
+### NAV-03: Return to Dashboard from a secondary module
+
+- **Preconditions:** Navigate to `/web/index.php/leave/viewLeaveModule`.
+- **Steps:** Click `Dashboard` in Sidepanel.
+- **Assertions:** URL ends with `/web/index.php/dashboard/index`; Dashboard link has the live `active` class; `Employees on Leave Today` card is visible.
+- **Gherkin fixture assertion:** When the correct `QAEngineer123` account fixture is available, assert `Tony Stark` and `04027992` in the card. Do not assert it against the public demo fallback.
+- **Fresh-start requirement:** Independent.
+
+### NAV-04: Trigger Apply Leave Quick Launch
+
+- **Preconditions:** Dashboard and Quick Launch card visible.
+- **Steps:** Click `Apply Leave`.
+- **Assertions:** URL contains `/web/index.php/leave`; live final route `/web/index.php/leave/applyLeave`; main layout/workflow is visible.
 
-## Application Overview
+### NAV-05: Trigger My Leave Quick Launch
 
-Test authenticated navigation on the OrangeHRM OS 5.9 public demo. Live exploration confirmed the login page, sidebar filtering, module and Quick Launch routes, dashboard control semantics, layout behavior, and post-logout redirect. The Gherkin's QAEngineer123 credentials fail on the demo, so authenticated page observations were made using the demo credentials displayed on the login screen; that user and dashboard data do not match the Gherkin identity/data requirements. All cases must start in isolated fresh contexts and attempt the required test credentials through protected configuration.
+- **Preconditions:** Dashboard and Quick Launch card visible.
+- **Steps:** Click `My Leave`.
+- **Assertions:** URL contains `/web/index.php/leave`; live final route `/web/index.php/leave/viewMyLeaveList`; Leave-list workflow is visible.
 
-## Repository and TypeScript test architecture
+### NAV-06: Trigger My Timesheet Quick Launch
 
-- `specs/` existed and was empty before this plan.
-- `tests/` contains `example.spec.ts`, an unrelated Playwright sample against playwright.dev.
-- `playwright.config.ts` targets `tests/`, runs tests in parallel, and configures Chromium, Firefox, and WebKit; it does not currently set `baseURL`.
-- `package.json` already includes `@playwright/test`.
-- No OrangeHRM-specific page objects or shared fixtures were found.
-- **Recommended spec:** `tests/navigation.spec.ts` (not created in this planning phase).
-- No `pages/` folder exists; add `pages/OrangeHRMPage.ts` only if the eventual tests need reusable page-level selectors/actions. Recommended layout: `tests/<feature>.spec.ts`, optional `pages/`, and `specs/<feature>-test-plan.md`.
-- **Recommended setup:** A login fixture/helper reading username and password from protected environment/CI secrets. Each scenario and each outline example should use a new context and sign in independently; do not share authenticated storage state.
-- Verify the demo account and test data are stable before enabling full parallel execution or all configured browser projects.
+- **Preconditions:** Dashboard and Quick Launch card visible.
+- **Steps:** Click `My Timesheet`.
+- **Assertions:** URL contains `/web/index.php/time`; live final route `/web/index.php/time/viewMyTimesheet`; timesheet workflow is visible.
 
-## Gherkin coverage and shared Background
+### NAV-07: Toggle sidebar collapse and expansion
 
-The source contains one `Feature`, one `Background`, four standalone `Scenario` blocks, and two `Scenario Outline` blocks with seven primary-module examples and three Quick Launch examples. There are no `Rule` blocks.
+- **Preconditions:** Dashboard visible with full sidebar.
+- **Steps:** Click `button.oxd-main-menu-button`, verify collapsed state and layout, then click the same toggle.
+- **Assertions:** Sidebar remains separate from the top header; cards remain visible and `scrollWidth <= clientWidth` for sampled dashboard widgets; full sidebar items return.
+- **Live note:** The toggle has no accessible name in the live accessibility tree, so CSS/class-backed fallback is required unless accessibility is improved.
 
-For each independent case, open `https://opensource-demo.orangehrmlive.com/`, log in with the required test account, and assert the Dashboard route, required profile identity, and `Time at Work`, `My Actions`, `Quick Launch`, `Buzz Latest Posts`, and `Employees on Leave Today` cards before performing scenario actions. These setup assertions could not be satisfied with the demo credentials available during exploration; see the gaps below.
+### NAV-08: Preserve reload state and guard post-logout Dashboard access
 
-## Live exploration and locator guidance
+- **Preconditions:** Fresh authenticated context.
+- **Steps:** Reload Dashboard; verify URL and configured profile name; open profile dropdown and click Logout; verify login page; navigate directly to `/web/index.php/dashboard/index`.
+- **Assertions:** URL remains `/web/index.php/dashboard/index` after reload. Logout returns `/web/index.php/auth/login`. Direct Dashboard navigation redirects to `/web/index.php/auth/login` and no Dashboard heading/cards remain visible.
+- **Gherkin profile assertion:** Use `ORANGEHRM_PROFILE_NAME` only with the intended account; public-demo fallback profile names varied and must not be hardcoded.
 
-The live login page has a `Login` heading and button. Username and password inputs have placeholders `Username` and `Password`, with DOM names `username` and `password`; they do not expose associated accessible labels in the observed DOM. Submitting the Gherkin credentials stayed on the login page and displayed the `Invalid credentials` alert.
+## Blockers & Requirement Sync Notes
 
-After authenticating with the public demo credentials displayed on the login page, the observed UI had:
-
-- A landmark `navigation "Sidepanel"` with actual links named `Leave`, `Time`, `My Info`, `Performance`, `Directory`, `Claim`, `Buzz`, and `Dashboard`. Dashboard was marked active in the observed DOM. The routes navigated to are recorded in the corresponding scenario assertions below; each route includes the required prefix but continues with a route-specific suffix.
-- A sidebar search textbox with placeholder `Search`. Filling `Leave` left only the `Leave` nav item visible; clearing it restored all twelve menu items (including admin-only items).
-- A sidebar toggle button with no accessible name (DOM class `oxd-main-menu-button`, role `none` in the observed DOM). Collapsing reduced the sidebar to about 83 CSS px; the header stayed full viewport width and the sampled dashboard cards retained equal scroll/client widths. Use a selector grounded in the observed DOM or improve the app's accessible name before relying on `getByRole`.
-- Dashboard widget headings rendered as generic text containers, not semantic heading roles. The widget container has observed class `orangehrm-dashboard-widget`; scope card-text assertions to that container rather than assuming a heading role.
-- Quick Launch buttons exposed accessible names `Apply Leave`, `My Leave`, and `My Timesheet`. Their observed routes are respectively `/web/index.php/leave/applyLeave`, `/web/index.php/leave/viewMyLeaveList`, and `/web/index.php/time/viewMyTimesheet`.
-- A profile dropdown trigger rendered as a generic element (`.oxd-userdropdown-tab`), opening a menu with role `menu`; `Logout` is a `menuitem`.
-- Logout returned to `/web/index.php/auth/login`; direct navigation afterward to `/web/index.php/dashboard/index` redirected back to login.
-
-Preferred Playwright locators, where verified: `getByRole('link', { name: 'Leave', exact: true })` for sidebar links; `getByPlaceholder('Search')` for sidebar filtering; `getByRole('button', { name: 'Apply Leave' })` (and equivalent) for Quick Launch; `getByRole('menuitem', { name: 'Logout' })` for logout. Use actual accessible labels/roles where present and avoid ambiguous global text assertions.
-
-The sidebar filter and all listed module and Quick Launch navigations were exercised on the live demo. Recent observed API responses were successful (200) or cached (304); this is exploratory evidence, not a complete guarantee that every request during every route returned non-5xx.
-
-## Test Scenarios
-
-### 1. Navigation and dashboard
-
-**Seed:** None; start from a fresh browser context.
-
-#### Happy path
-
-#### 1.1. Filter primary navigation items using the sidebar search input
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh context: open https://opensource-demo.orangehrmlive.com/ and log in using the configured Gherkin account credentials; assert dashboard route and required dashboard cards.
-    - expect: Dashboard URL ends with /web/index.php/dashboard/index
-    - expect: Required profile and card data are present; if the test account cannot authenticate or fixture identity differs, surface this as a test environment/requirement mismatch
-  2. Fill the sidebar input identified by placeholder Search with Leave.
-    - expect: Only the Leave navigation item is visible
-  3. Clear the Search input.
-    - expect: All unfiltered primary navigation items return
-
-#### 1.2. Navigate to Leave from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Leave.
-    - expect: URL contains /web/index.php/leave; live observed final route is /web/index.php/leave/viewLeaveList
-    - expect: Module screen renders without a 5xx response
-
-#### 1.3. Navigate to Time from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Time.
-    - expect: URL contains /web/index.php/time; live observed final route is /web/index.php/time/viewEmployeeTimesheet
-    - expect: Module screen renders without a 5xx response
-
-#### 1.4. Navigate to My Info from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named My Info.
-    - expect: URL contains /web/index.php/pim; live observed final route is /web/index.php/pim/viewPersonalDetails/empNumber/{employeeId}
-    - expect: Module screen renders without a 5xx response
-
-#### 1.5. Navigate to Performance from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Performance.
-    - expect: URL contains /web/index.php/performance; live observed final route is /web/index.php/performance/searchEvaluatePerformanceReview
-    - expect: Module screen renders without a 5xx response
-
-#### 1.6. Navigate to Directory from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Directory.
-    - expect: URL contains /web/index.php/directory; live observed final route is /web/index.php/directory/viewDirectory
-    - expect: Module screen renders without a 5xx response
-
-#### 1.7. Navigate to Claim from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Claim.
-    - expect: URL contains /web/index.php/claim; live observed final route is /web/index.php/claim/viewAssignClaim
-    - expect: Module screen renders without a 5xx response
-
-#### 1.8. Navigate to Buzz from the primary navigation
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login using the Gherkin account; click the Sidepanel link named Buzz.
-    - expect: URL contains /web/index.php/buzz; live observed final route is /web/index.php/buzz/viewBuzz
-    - expect: Module screen renders without a 5xx response
-
-#### 1.9. Return to Dashboard from a secondary module
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; navigate to /web/index.php/leave/viewLeaveModule; click Sidepanel link Dashboard.
-    - expect: URL ends with /web/index.php/dashboard/index
-    - expect: Dashboard navigation item has active state
-  2. Inspect Employees on Leave Today card for Tony Stark and ID 04027992.
-    - expect: Both required record name and ID are shown
-
-#### 1.10. Trigger Apply Leave Quick Launch
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; scope Quick Launch card and click button Apply Leave.
-    - expect: URL contains /web/index.php/leave; live observed final route is /web/index.php/leave/applyLeave
-    - expect: Corresponding application workflow screen renders
-
-#### 1.11. Trigger My Leave Quick Launch
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; scope Quick Launch card and click button My Leave.
-    - expect: URL contains /web/index.php/leave; live observed final route is /web/index.php/leave/viewMyLeaveList
-    - expect: Corresponding application workflow screen renders
-
-#### 1.12. Trigger My Timesheet Quick Launch
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; scope Quick Launch card and click button My Timesheet.
-    - expect: URL contains /web/index.php/time; live observed final route is /web/index.php/time/viewMyTimesheet
-    - expect: Corresponding application workflow screen renders
-
-#### Edge and layout cases
-
-#### 1.13. Toggle sidebar collapse and verify layout integrity
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; click the sidebar toggle (observed button has class oxd-main-menu-button and no accessible name).
-    - expect: Sidebar collapses; header and dashboard cards remain visible and unclipped
-    - expect: Live observation: collapsed sidebar width was about 83 CSS px; header remained full viewport width
-  2. Click the same sidebar toggle to expand.
-    - expect: Sidebar and full menu labels are restored
-
-### 2. Session and authentication
-
-**Seed:** None; start from a fresh browser context.
-
-#### 2.1. Preserve session across reload and guard direct Dashboard access after logout
-
-**File:** `tests/navigation.spec.ts`
-
-**Steps:**
-  1. Fresh login; reload Dashboard.
-    - expect: URL remains /web/index.php/dashboard/index
-    - expect: Profile identity remains the required QAFirstName QALastName9438163
-  2. Open the profile dropdown and click menu item Logout.
-    - expect: Application returns to /web/index.php/auth/login
-  3. Navigate directly to https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index.
-    - expect: Application redirects to login and authenticated dashboard data is absent
-
-### Negative and validation coverage
-
-The Gherkin specifies no negative-login, no-results search, or form-validation scenario. Do not treat these as required acceptance tests; resolve the open questions below before adding coverage.
-
-## Requirement gaps and open questions
-
-1. **Credentials do not authenticate:** `QAEngineer123` / `Test123` yielded `Invalid credentials`. The login page itself displayed public demo credentials, which were used only to inspect authenticated UI. Confirm the correct authorized test account and provide it through protected secrets; otherwise every scenario depending on the Background is blocked.
-2. **Profile identity mismatch:** The public demo login used for inspection displayed profile `manda user`, not `QAFirstName QALastName9438163`.
-3. **Dashboard fixture mismatch:** The live `Employees on Leave Today` card showed `hem ttn` with ID `7777`, not `Tony Stark` / `04027992`. Confirm test data stability and availability for the intended account.
-4. **Route suffixes:** Gherkin checks route prefixes, while observed sidebar and Quick Launch actions resolved to the more specific paths documented in each test. Preserve the required prefix assertions; confirm suffixes are stable before asserting them exactly.
-5. **Leave starting route:** The Dashboard-return scenario precondition uses `/web/index.php/leave/viewLeaveModule`; clicking the Leave menu in the live demo instead led to `/web/index.php/leave/viewLeaveList`. Confirm the directly requested starting route remains valid.
-6. **5xx assertion scope:** Clarify whether “without 5xx errors” refers only to the main document/navigation response or also background API requests. The live route explorations rendered and observed API requests were 200/304, but no all-request 5xx guarantee was established.
-7. **Sidebar toggle accessibility:** The observed control has no accessible name. Confirm whether the intended assertion can use a stable DOM locator, or whether the app should expose a descriptive name/expanded state.
-8. **Sidebar filtering coverage:** Only the required `Leave` filter and clearing behavior were specified and exercised. No-match, case-sensitivity, and whitespace behavior are unspecified.
-9. **Back navigation:** The requirement title mentions post-logout back navigation, but its steps specify direct URL navigation only. Confirm whether browser Back after logout is also in scope.
-10. **Browser matrix:** The config includes Chromium, Firefox, and WebKit. Confirm support of the public app/account across all three before requiring the same suite in every project.
-
-## Out of scope
-
-No negative login validation, no-match filter behavior, module business workflows, record creation/modification, mobile layout, or pixel-based visual comparisons are required by the supplied Gherkin.
+1. **Credential mismatch:** Live login with `QAEngineer123` / `Test123` returned `Invalid credentials`. The public demo login screen advertises `Admin` / `admin123`, which is usable for live verification.
+2. **Profile mismatch:** The Gherkin requires `QAFirstName QALastName9438163`. Live public-demo sessions showed `manda user` and `Archi Aldebaran`, with different profiles across sessions. Do not treat these names as stable fixtures.
+3. **Employee-data mismatch:** The Gherkin requires `Tony Stark` and employee ID `04027992` in `Employees on Leave Today`. The live public demo returned no stable matching employee record during exploration.
+4. **Route suffix confirmation:** The Gherkin specifies URL prefixes; live navigation resolved to the suffixes listed in NAV-02 and NAV-04 through NAV-06. Assertions should prefer the Gherkin prefixes unless exact route suffixes are product requirements.
+5. **Sidebar toggle accessibility:** The live collapse control is icon-based and lacks an accessible name/ARIA state. Add an app-level accessible label or keep a DOM/class fallback as an explicit test limitation.
+6. **Missing negative/edge cases:** The Gherkin defines no login-invalid, no-search-match, or browser-back edge scenarios beyond direct post-logout navigation. Browser Back behavior is not confirmed by the supplied steps and should be added only after product confirmation.
+7. **Environment-dependent parallelism:** The public demo can expose shared employee/profile state. Run with isolated contexts, and confirm account stability before enabling fully parallel coverage across Chromium, Firefox, and WebKit.
