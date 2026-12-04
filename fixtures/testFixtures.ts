@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test';
+import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { BasePage } from '../pages/BasePage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -7,6 +8,7 @@ type OrangeHRMFixtures = {
   basePage: BasePage;
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
+  adminUsersPage: AdminUsersPage;
 };
 
 export const test = base.extend<OrangeHRMFixtures>({
@@ -18,6 +20,9 @@ export const test = base.extend<OrangeHRMFixtures>({
   },
   dashboardPage: async ({ page }, use) => {
     await use(new DashboardPage(page));
+  },
+  adminUsersPage: async ({ page }, use) => {
+    await use(new AdminUsersPage(page));
   },
 });
 
