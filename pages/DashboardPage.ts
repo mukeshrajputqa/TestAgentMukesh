@@ -55,11 +55,11 @@ export class DashboardPage extends BasePage {
   }
 
   async currentProfileName(): Promise<string> {
-    const name = await this.page.evaluate(() =>
-      document.querySelector('.oxd-userdropdown-name')?.textContent?.trim() ?? '',
-    );
-    expect(name).not.toBe('');
-    return name;
+    const profileName = this.page.locator('.oxd-userdropdown-name');
+    await expect(profileName).toBeVisible();
+    const name = await profileName.textContent();
+    expect(name?.trim()).not.toBe('');
+    return name?.trim() ?? '';
   }
 
   async expectDashboardNavigationActive(): Promise<void> {
