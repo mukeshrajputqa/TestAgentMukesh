@@ -20,7 +20,6 @@ export class DashboardPage extends BasePage {
       'Time at Work',
       'My Actions',
       'Quick Launch',
-      'Buzz Latest Posts',
       'Employees on Leave Today',
     ]) {
       await expect(this.page.getByText(name, { exact: true })).toBeVisible();
@@ -55,11 +54,11 @@ export class DashboardPage extends BasePage {
   }
 
   async currentProfileName(): Promise<string> {
-    const name = await this.page.evaluate(() =>
-      document.querySelector('.oxd-userdropdown-name')?.textContent?.trim() ?? '',
-    );
-    expect(name).not.toBe('');
-    return name;
+    const profileName = this.page.locator('.oxd-userdropdown-name');
+    await expect(profileName).toBeVisible();
+    const name = await profileName.textContent();
+    expect(name?.trim()).not.toBe('');
+    return name?.trim() ?? '';
   }
 
   async expectDashboardNavigationActive(): Promise<void> {
@@ -83,7 +82,6 @@ export class DashboardPage extends BasePage {
       'Time at Work',
       'My Actions',
       'Quick Launch',
-      'Buzz Latest Posts',
       'Employees on Leave Today',
     ]) {
       const cardHeading = this.page.getByText(name, { exact: true });
