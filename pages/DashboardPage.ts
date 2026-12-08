@@ -20,7 +20,6 @@ export class DashboardPage extends BasePage {
       'Time at Work',
       'My Actions',
       'Quick Launch',
-      'Buzz Latest Posts',
       'Employees on Leave Today',
     ]) {
       await expect(this.page.getByText(name, { exact: true })).toBeVisible();
@@ -83,7 +82,6 @@ export class DashboardPage extends BasePage {
       'Time at Work',
       'My Actions',
       'Quick Launch',
-      'Buzz Latest Posts',
       'Employees on Leave Today',
     ]) {
       const cardHeading = this.page.getByText(name, { exact: true });

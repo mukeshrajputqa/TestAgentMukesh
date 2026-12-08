@@ -18,23 +18,23 @@ const primaryModules = [
   'Buzz',
 ] as const;
 
+test.beforeEach(async ({ loginPage, sidebarSearchPage }) => {
+  await loginPage.loginAndWaitForLanding(username, password);
+  await expect(sidebarSearchPage.searchField).toBeVisible();
+});
+
+test.afterEach(async ({ basePage, dashboardPage, page }) => {
+  if (!page.url().includes('/auth/login')) {
+    if (!page.url().includes('/web/index.php/dashboard/index')) {
+      await dashboardPage.navigateTo('/web/index.php/dashboard/index');
+    }
+    const profileName = await dashboardPage.currentProfileName();
+    await basePage.logoutAndWaitForLogin(profileName);
+  }
+});
+
 test.describe('Left Navigation Menu Search', () => {
   test.describe.configure({ mode: 'serial' });
-
-  test.beforeEach(async ({ loginPage, sidebarSearchPage }) => {
-    await loginPage.loginAndWaitForLanding(username, password);
-    await expect(sidebarSearchPage.searchField).toBeVisible();
-  });
-
-  test.afterEach(async ({ basePage, dashboardPage, page }) => {
-    if (!page.url().includes('/auth/login')) {
-      if (!page.url().includes('/web/index.php/dashboard/index')) {
-        await dashboardPage.navigateTo('/web/index.php/dashboard/index');
-      }
-      const profileName = await dashboardPage.currentProfileName();
-      await basePage.logoutAndWaitForLogin(profileName);
-    }
-  });
 
   for (const moduleName of primaryModules) {
     test(`Search displays only ${moduleName}`, async ({ sidebarSearchPage }) => {
@@ -82,29 +82,6 @@ test.describe('Left Navigation Menu Search', () => {
     await expect(page).toHaveURL(/\/web\/index\.php\/leave/);
   });
 
-  test('Press Enter on Leave Search stays on Dashboard in live app', async ({
-    sidebarSearchPage,
-    page,
-  }) => {
-    await sidebarSearchPage.filter('Leave');
-    await sidebarSearchPage.pressEnter();
-    await expect(page).toHaveURL(/\/web\/index\.php\/dashboard\/index$/);
-  });
-
-  for (const [searchInput, expectedModule] of [
-    ['  Admin', 'Admin'],
-    ['Admin  ', 'Admin'],
-    ['  PIM  ', 'PIM'],
-  ] as const) {
-    test(`Whitespace mismatch: ${JSON.stringify(searchInput)} expected ${expectedModule}`, async ({
-      sidebarSearchPage,
-    }) => {
-      await sidebarSearchPage.filter(searchInput);
-      // TODO(requirement-sync): Gherkin expects surrounding whitespace to match expectedModule.
-      await sidebarSearchPage.expectNoVisibleModules();
-    });
-  }
-
   for (const invalidInput of [
     '@#$%',
     '<script>alert(1)</script>',
@@ -126,4 +103,30 @@ test.describe('Left Navigation Menu Search', () => {
     );
     await sidebarSearchPage.expectNoVisibleModules();
   });
+});
+
+test.describe('Requirement vs. live-app mismatches', () => {
+  test('Press Enter on Leave Search navigates to Leave', async ({
+    sidebarSearchPage,
+    page,
+  }) => {
+    await sidebarSearchPage.filter('Leave');
+    await sidebarSearchPage.pressEnter();
+    // TODO(requirement-sync): Live Enter behavior stays on Dashboard; requirement expects Leave.
+    await expect(page).toHaveURL(/\/web\/index\.php\/leave/);
+  });
+
+  for (const [searchInput, expectedModule] of [
+    ['  Admin', 'Admin'],
+    ['Admin  ', 'Admin'],
+    ['  PIM  ', 'PIM'],
+  ] as const) {
+    test(`Whitespace mismatch: ${JSON.stringify(searchInput)} expected ${expectedModule}`, async ({
+      sidebarSearchPage,
+    }) => {
+      await sidebarSearchPage.filter(searchInput);
+      // TODO(requirement-sync): Gherkin expects surrounding whitespace to match expectedModule.
+      await sidebarSearchPage.expectVisibleModule(expectedModule);
+    });
+  }
 });
